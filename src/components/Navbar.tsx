@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { CarFront, Menu, X } from 'lucide-react'
+import { CarFront, Menu, User, X } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { authApi } from '../api/auth.api'
 import LogoutConfirmModal from './LogoutConfirmModal'
@@ -23,7 +23,7 @@ function Navbar() {
       await authApi.logout()
     } finally {
       dispatch(logout())
-      navigate('/login')
+      navigate('/login', { replace: true })
     }
   }
 
@@ -51,6 +51,7 @@ function Navbar() {
             <NavLink className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`} to="/cars">Каталог</NavLink>
             <NavLink className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`} to="/bookings">Мої бронювання</NavLink>
             <NavLink className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`} to="/favorites">Улюблені</NavLink>
+            <NavLink className={({ isActive }) => `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`} to="/profile"><User className="h-4 w-4" /> Особистий кабінет</NavLink>
             <NavLink className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`} to="/assistant">AI-помічник</NavLink>
             <button
               className="ml-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
@@ -79,6 +80,9 @@ function Navbar() {
               </NavLink>
               <NavLink className="rounded-xl px-4 py-3 font-semibold hover:bg-slate-50" onClick={() => setIsOpen(false)} to="/favorites">
                 Улюблені
+              </NavLink>
+              <NavLink className="inline-flex items-center gap-2 rounded-xl px-4 py-3 font-semibold hover:bg-slate-50" onClick={() => setIsOpen(false)} to="/profile">
+                <User className="h-4 w-4" /> Особистий кабінет
               </NavLink>
               <NavLink className="rounded-xl px-4 py-3 font-semibold hover:bg-slate-50" onClick={() => setIsOpen(false)} to="/assistant">
                 AI-помічник

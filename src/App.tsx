@@ -6,8 +6,10 @@ import Assistant from './pages/Assistant'
 import Bookings from './pages/Bookings'
 import CarDetails from './pages/CarDetails'
 import Catalog from './pages/Catalog'
+import Checkout from './pages/Checkout'
 import Favorites from './pages/Favorites'
 import Login from './pages/Login'
+import Profile from './pages/Profile'
 import Register from './pages/Register'
 
 function App() {
@@ -29,7 +31,9 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/bookings" element={<Bookings />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/assistant" element={<Assistant />} />
+            <Route path="/checkout" element={<Checkout />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/cars" replace />} />

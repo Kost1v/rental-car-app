@@ -24,6 +24,7 @@ export interface GetCarsResponse {
 }
 
 export interface GetCarsParams {
+  q?: string | null
   category?: string | null
   sort?: string | null
   min_price?: string | number | null

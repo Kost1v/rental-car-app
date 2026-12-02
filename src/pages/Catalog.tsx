@@ -18,14 +18,39 @@ function Catalog() {
             <p className="mt-4 text-base leading-7 text-slate-500 sm:text-lg">Порівнюйте моделі, обирайте комфорт і бронюйте за лічені хвилини.</p>
           </div>
         </section>
-        <CatalogFilters filters={catalog.filters} loading={catalog.loading} onChange={catalog.updateFilter} onSubmit={catalog.handleSearch} />
+        <CatalogFilters filters={catalog.filters} loading={catalog.loading} onChange={catalog.updateFilter} onSubmit={catalog.handleSearch} onClearSearch={catalog.clearSearch} />
         {catalog.loading && catalog.cars.length === 0 && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Завантаження автомобілів">
             {[0, 1, 2, 3, 4, 5].map((item) => <CarCardSkeleton key={item} />)}
           </div>
         )}
         {catalog.error && <p className="rounded bg-red-100 p-4 text-red-700">{catalog.error}</p>}
-        {!catalog.loading && !catalog.error && catalog.cars.length === 0 && <p className="py-8 text-center text-gray-600">Автомобілів за вибраними параметрами не знайдено.</p>}
+        {!catalog.loading && !catalog.error && catalog.cars.length === 0 && (
+          catalog.appliedSearch ? (
+            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm">
+              <p className="text-lg font-semibold text-slate-800">За вашим запитом автомобілів не знайдено.</p>
+              <button
+                className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-100 transition hover:bg-indigo-700"
+                onClick={catalog.resetFilters}
+                type="button"
+              >
+                Скинути пошук і фільтри
+              </button>
+              {catalog.hasMore && (
+                <button
+                  className="ml-3 mt-4 rounded-xl border border-indigo-200 px-5 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-50"
+                  disabled={catalog.loading}
+                  onClick={catalog.showMore}
+                  type="button"
+                >
+                  Показати ще
+                </button>
+              )}
+            </div>
+          ) : (
+            <p className="py-8 text-center text-gray-600">Автомобілів за вибраними параметрами не знайдено.</p>
+          )
+        )}
         {catalog.cars.length > 0 && (
           <>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

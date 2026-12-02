@@ -1,15 +1,14 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import toast from 'react-hot-toast'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { ArrowLeft, Box, Fuel, Gauge, Image, Users, Settings2 } from 'lucide-react'
-import { createBooking, getBookings } from '../api/bookings.api'
+import { getBookings } from '../api/bookings.api'
 import { getCarById } from '../api/cars.api'
 import AuthRequiredModal from '../components/AuthRequiredModal'
 import BookingForm from '../components/BookingForm'
 import Car3DViewer from '../components/Car3DViewer'
 import { fallbackCarImage, getCarMedia } from '../data/carMedia'
-import type { Booking, Car } from '../types'
+import type { Booking, Car, CheckoutDraft } from '../types'
 import type { RootState } from '../store/store'
 
 function CarDetails() {
@@ -65,22 +64,40 @@ function CarDetails() {
     return () => { isCurrentRequest = false }
   }, [accessToken, id, today])
 
-  const handleBooking = async (event: FormEvent<HTMLFormElement>) => {
+  const handleBooking = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!accessToken) { setIsAuthModalOpen(true); return }
+    if (!car) { setError('Автомобіль не знайдено.'); return }
     if (!id || !startDate || !endDate) { setError('Некоректні дати бронювання'); return }
     if (startDate < today) { setError('Дата початку не може бути в минулому'); return }
     if (endDate < startDate) { setError('Дата завершення не може бути раніше дати початку'); return }
+
+    const totalDays = Math.max(
+      1,
+      Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / 86400000) + 1,
+    )
+    const dailyPrice = Number(car.daily_price)
+    if (!Number.isFinite(dailyPrice)) {
+      setError('Не вдалося розрахувати вартість бронювання.')
+      return
+    }
+
+    const draft: CheckoutDraft = {
+      car,
+      startDate,
+      endDate,
+      totalDays,
+      totalPrice: dailyPrice * totalDays,
+    }
+
     setError('')
     setIsBooking(true)
     try {
-      await createBooking({ car_id: Number(id), start_date: startDate, end_date: endDate })
-      toast.success('Авто успішно заброньовано!')
-      navigate('/bookings')
+      sessionStorage.setItem('checkout_draft', JSON.stringify(draft))
+      navigate('/checkout', { state: draft })
     } catch {
-      setError('Не вдалося створити бронювання.')
-    } finally {
       setIsBooking(false)
+      setError('Не вдалося зберегти дані замовлення. Спробуйте ще раз.')
     }
   }
 

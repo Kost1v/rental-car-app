@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import toast from 'react-hot-toast'
 import { useState } from 'react'
+import { isAxiosError } from 'axios'
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
@@ -23,6 +24,7 @@ interface LoginLocationState {
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
   const location = useLocation()
@@ -36,6 +38,8 @@ function Login() {
   })
 
   const onSubmit = async ({ email, password }: LoginFormData) => {
+    setSubmitError('')
+
     try {
       const response = await authApi.login({ email, password })
 
@@ -47,14 +51,20 @@ function Login() {
         }),
       )
 
-      navigate('/cars')
-    } catch {
-      toast.error('Не вдалося увійти. Перевірте email і пароль.')
+      navigate('/cars', { replace: true })
+    } catch (error) {
+      const message =
+        isAxiosError(error) && error.response?.status === 401
+          ? 'Неправильний email або пароль.'
+          : 'Не вдалося увійти. Перевірте email і пароль.'
+
+      setSubmitError(message)
+      toast.error(message)
     }
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/50 to-sky-50 p-4">
+    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center bg-linear-to-br from-slate-50 via-indigo-50/50 to-sky-50 p-4">
       <form
         className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8"
         onSubmit={handleSubmit(onSubmit)}
@@ -67,6 +77,12 @@ function Login() {
         {message && (
           <p className="mb-4 rounded bg-green-100 p-3 text-green-700">
             {message}
+          </p>
+        )}
+
+        {submitError && (
+          <p className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+            {submitError}
           </p>
         )}
 

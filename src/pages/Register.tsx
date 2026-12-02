@@ -56,14 +56,14 @@ function Register() {
         }),
       )
       toast.success('Реєстрація успішна, ви увійшли!')
-      navigate('/cars')
+      navigate('/cars', { replace: true })
     } catch {
       setSubmitError('Не вдалося зареєструватися. Перевірте введені дані.')
     }
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/50 to-sky-50 p-4">
+    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center bg-linear-to-br from-slate-50 via-indigo-50/50 to-sky-50 p-4">
       <form
         className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8"
         onSubmit={handleSubmit(onSubmit)}

@@ -4,6 +4,7 @@ import type { Car, GetCarsParams } from '../types'
 import type { CatalogFiltersState } from '../components/CatalogFilters'
 
 const initialFilters: CatalogFiltersState = {
+  search: '',
   category: '',
   sort: 'price_asc',
   min_price: '',
@@ -29,6 +30,7 @@ export function useCatalog() {
       setLoading(true)
       setError('')
       const params: GetCarsParams = {
+        q: appliedFilters.search,
         category: appliedFilters.category,
         sort: appliedFilters.sort,
         min_price: appliedFilters.min_price,
@@ -61,19 +63,34 @@ export function useCatalog() {
     }
   }, [cars, loading])
 
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const applyFilters = (nextFilters: CatalogFiltersState) => {
+    const nextAppliedFilters = { ...nextFilters, search: nextFilters.search.trim() }
     shouldScrollToNewCarsRef.current = false
     previousCarsLengthRef.current = 0
     setPage(1)
     setHasMore(true)
     setCars([])
-    setAppliedFilters({ ...filters })
+    setAppliedFilters(nextAppliedFilters)
     setSearchVersion((version) => version + 1)
   }
 
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    applyFilters(filters)
+  }
+
   const updateFilter = (field: keyof CatalogFiltersState, value: string) => {
+    if (field === 'search') shouldScrollToNewCarsRef.current = false
     setFilters((current) => ({ ...current, [field]: value }))
+  }
+
+  const clearSearch = () => {
+    setFilters((current) => ({ ...current, search: '' }))
+  }
+
+  const resetFilters = () => {
+    setFilters(initialFilters)
+    applyFilters(initialFilters)
   }
 
   const showMore = () => {
@@ -83,7 +100,8 @@ export function useCatalog() {
   }
 
   return {
-    cars, loading, error, filters, hasMore, handleSearch, updateFilter, showMore,
+    cars, loading, error, filters, appliedSearch: appliedFilters.search, hasMore,
+    handleSearch, updateFilter, clearSearch, resetFilters, showMore,
     newFirstCarRef, previousCarsLengthRef,
   }
 }

@@ -65,7 +65,7 @@ function BookingForm({
           </div>
         )}
         <button className="w-full rounded-xl bg-indigo-600 p-3 font-semibold text-white shadow-md shadow-indigo-100 transition hover:bg-indigo-700 disabled:opacity-50" disabled={isBooking} type="submit">
-          {isBooking ? 'Бронювання...' : 'Забронювати'}
+          {isBooking ? 'Переходимо до оформлення...' : 'Перейти до оформлення'}
         </button>
       </form>
     </section>

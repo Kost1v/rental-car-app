@@ -1,7 +1,8 @@
 import type { FormEvent } from 'react'
-import { ArrowDown, Search, SlidersHorizontal, Tag } from 'lucide-react'
+import { ArrowDown, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
 
 export interface CatalogFiltersState {
+  search: string
   category: string
   sort: string
   min_price: string
@@ -13,14 +14,38 @@ interface CatalogFiltersProps {
   loading: boolean
   onChange: (field: keyof CatalogFiltersState, value: string) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onClearSearch: () => void
 }
 
-function CatalogFilters({ filters, loading, onChange, onSubmit }: CatalogFiltersProps) {
+function CatalogFilters({ filters, loading, onChange, onSubmit, onClearSearch }: CatalogFiltersProps) {
   return (
     <form
-      className="mb-8 grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+      className="mb-8 grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]"
       onSubmit={onSubmit}
     >
+      <label className="text-sm font-semibold text-slate-700">
+        <span className="mb-2 block">Пошук автомобіля</span>
+        <span className="relative block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            aria-label="Пошук за маркою або моделлю"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-10 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            onChange={(event) => onChange('search', event.target.value)}
+            placeholder="Пошук за маркою або моделлю..."
+            type="text"
+            value={filters.search}
+          />
+          <button
+            aria-label="Очистити пошук"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-0"
+            disabled={!filters.search}
+            onClick={onClearSearch}
+            type="button"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </span>
+      </label>
       <label className="text-sm font-semibold text-slate-700">
         <span className="mb-2 block">Категорія</span>
         <span className="relative block">
