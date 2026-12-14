@@ -7,6 +7,7 @@ import type { Car } from '../types'
 import { addFavorite, removeFavorite } from '../api/favorites.api'
 import { fallbackCarImage, getCarMedia } from '../data/carMedia'
 import type { RootState } from '../store/store'
+import { formatNumber } from '../utils/formatters'
 
 interface CarCardProps {
   car: Car
@@ -31,7 +32,7 @@ function CarCard({
   const favoriteIsUpdating = isUpdatingFavorite ?? localIsUpdating
   const dailyPrice = Number(car.daily_price)
   const formattedPrice = Number.isFinite(dailyPrice)
-    ? new Intl.NumberFormat('uk-UA').format(dailyPrice)
+    ? formatNumber(dailyPrice)
     : car.daily_price
   const { imageUrl, modelUrl } = getCarMedia(car)
 

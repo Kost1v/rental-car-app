@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import type { Booking, Car } from '../types'
+import { formatDate, formatNumber } from '../utils/formatters'
 import DatePicker from './DatePicker'
 
 interface BookingFormProps {
@@ -17,21 +18,13 @@ interface BookingFormProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
-const formatBookingDate = (value: string) => {
-  const dateKey = value.slice(0, 10)
-  const [year, month, day] = dateKey.split('-').map(Number)
-  if (!year || !month || !day) return value
-  return new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    .format(new Date(year, month - 1, day))
-}
-
 function BookingForm({
   car, carId, carBookings, today, startDate, endDate, isBooking, error, accessToken,
   onStartDateChange, onEndDateChange, onSubmit,
 }: BookingFormProps) {
   const dailyPrice = Number(car.daily_price)
   const formattedPrice = Number.isFinite(dailyPrice)
-    ? new Intl.NumberFormat('uk-UA').format(dailyPrice)
+    ? formatNumber(dailyPrice)
     : car.daily_price
   const bookingDays = startDate && endDate && endDate >= startDate
     ? Math.max(1, Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / 86400000) + 1)
@@ -48,7 +41,7 @@ function BookingForm({
           <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
             {carBookings.filter((booking) => booking.car_id === carId).map((booking) => (
               <p className="text-sm font-semibold text-amber-800" key={booking.id}>
-                Авто вже заброньоване з {formatBookingDate(booking.start_date)} по {formatBookingDate(booking.end_date)}
+                Авто вже заброньоване з {formatDate(booking.start_date, 'numeric')} по {formatDate(booking.end_date, 'numeric')}
               </p>
             ))}
           </div>
@@ -59,7 +52,7 @@ function BookingForm({
             <div className="flex items-center justify-between text-sm text-slate-500">
               <span>{bookingDays} дн. × {formattedPrice} {car.currency}</span>
               <span className="text-lg font-extrabold text-slate-900">
-                {new Intl.NumberFormat('uk-UA').format(totalPrice)} {car.currency}
+                {formatNumber(totalPrice)} {car.currency}
               </span>
             </div>
           </div>

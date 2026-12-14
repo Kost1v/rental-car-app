@@ -1,6 +1,7 @@
 import { CalendarDays, CarFront, CheckCircle2, CircleX, Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { BookingWithCar } from '../types'
+import { formatDate, formatPrice } from '../utils/formatters'
 
 const getDateKey = (value: string) => value.slice(0, 10)
 const getTodayKey = () => {
@@ -35,8 +36,8 @@ function BookingCard({ booking, cancelling, onCancel }: BookingCardProps) {
             <StatusBadge endDate={booking.end_date} startDate={booking.start_date} status={booking.status} />
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><CalendarDays className="h-5 w-5 text-indigo-600" /><div><p className="text-xs text-slate-400">Дати оренди</p><p className="text-sm font-bold text-slate-700">{booking.start_date} — {booking.end_date}</p></div></div>
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-400">Загальна ціна</p><p className="text-sm font-extrabold text-slate-900">{booking.total_price}</p></div></div>
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><CalendarDays className="h-5 w-5 text-indigo-600" /><div><p className="text-xs text-slate-400">Дати оренди</p><p className="text-sm font-bold text-slate-700">{formatDate(booking.start_date, 'numeric')} — {formatDate(booking.end_date, 'numeric')}</p></div></div>
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><div><p className="text-xs text-slate-400">Загальна ціна</p><p className="text-sm font-extrabold text-slate-900">{formatPrice(booking.total_price)}</p></div></div>
           </div>
         </div>
         {booking.status.toLowerCase() === 'confirmed' && getDateKey(booking.end_date) >= getTodayKey() && (

@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { lazy, Suspense, type FormEvent, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { ArrowLeft, Box, Fuel, Gauge, Image, Users, Settings2 } from 'lucide-react'
@@ -6,10 +6,12 @@ import { getBookings } from '../api/bookings.api'
 import { getCarById } from '../api/cars.api'
 import AuthRequiredModal from '../components/AuthRequiredModal'
 import BookingForm from '../components/BookingForm'
-import Car3DViewer from '../components/Car3DViewer'
 import { fallbackCarImage, getCarMedia } from '../data/carMedia'
 import type { Booking, Car, CheckoutDraft } from '../types'
 import type { RootState } from '../store/store'
+import { formatNumber } from '../utils/formatters'
+
+const Car3DViewer = lazy(() => import('../components/Car3DViewer'))
 
 function CarDetails() {
   const { id } = useParams<{ id: string }>()
@@ -106,7 +108,7 @@ function CarDetails() {
   if (!car) return null
 
   const dailyPrice = Number(car.daily_price)
-  const formattedPrice = Number.isFinite(dailyPrice) ? new Intl.NumberFormat('uk-UA').format(dailyPrice) : car.daily_price
+  const formattedPrice = Number.isFinite(dailyPrice) ? formatNumber(dailyPrice) : car.daily_price
   const { imageUrl, modelUrl } = getCarMedia(car)
 
   return (
@@ -136,7 +138,9 @@ function CarDetails() {
               </div>
             )}
             {modelUrl && mediaTab === '3d' ? (
-              <Car3DViewer key={modelUrl} alt={`${car.brand} ${car.model}`} modelUrl={modelUrl} posterUrl={imageUrl} />
+              <Suspense fallback={<p className="flex h-70 items-center justify-center rounded-3xl bg-slate-100 text-sm font-semibold text-slate-600 sm:h-105">Завантаження 3D-огляду...</p>}>
+                <Car3DViewer key={modelUrl} alt={`${car.brand} ${car.model}`} modelUrl={modelUrl} posterUrl={imageUrl} />
+              </Suspense>
             ) : (
               <img
                 alt={`${car.brand} ${car.model}`}

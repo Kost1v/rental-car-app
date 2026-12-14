@@ -1,19 +1,24 @@
 import type { ReactNode } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { CarFront } from 'lucide-react'
 import { Toaster } from 'react-hot-toast'
 import Navbar from './Navbar'
+import ErrorBoundary from './ui/ErrorBoundary'
 
 interface LayoutProps {
   children?: ReactNode
 }
 
 function Layout({ children }: LayoutProps) {
+  const location = useLocation()
+
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        <ErrorBoundary key={location.pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="border-t border-slate-200/80 bg-white/70">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-slate-500 sm:flex-row">

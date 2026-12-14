@@ -5,11 +5,13 @@ export interface AssistantRecommendationResponse {
   cars: Car[]
 }
 
-export interface ChatMessage {
+export interface ChatMessageItem {
   role: 'user' | 'assistant'
   text: string
   cars?: Car[]
 }
+
+export type ChatMessage = ChatMessageItem
 
 export interface RawAssistantRecommendationResponse {
   text?: string

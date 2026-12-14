@@ -1,10 +1,10 @@
-import { isAxiosError } from 'axios'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
-import { Bot, Send, Sparkles } from 'lucide-react'
-import { getAssistantRecommendations } from '../api/assistant.api'
+import { Bot, RotateCcw, Send, Sparkles } from 'lucide-react'
 import ChatMessage from '../components/ChatMessage'
-import type { ChatMessage as ChatMessageType } from '../types'
+import { clearChat, sendAssistantMessage } from '../store/slices/assistantSlice'
+import type { AppDispatch, RootState } from '../store/store'
 
 const quickPrompts = [
   'Економне авто для міста',
@@ -13,24 +13,25 @@ const quickPrompts = [
 ]
 
 function Assistant() {
+  const dispatch = useDispatch<AppDispatch>()
+  const { messages, isLoading } = useSelector((state: RootState) => state.assistant)
   const [message, setMessage] = useState('')
-  const [messages, setMessages] = useState<ChatMessageType[]>([])
-  const [isLoading, setIsLoading] = useState(false)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const container = messagesContainerRef.current
+    if (container) container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+  }, [messages, isLoading])
 
   const sendMessage = async (text: string) => {
     const trimmedText = text.trim()
     if (!trimmedText || isLoading) return
-    setMessages((current) => [...current, { role: 'user', text: trimmedText }])
     setMessage('')
-    setIsLoading(true)
     try {
-      const response = await getAssistantRecommendations(trimmedText)
-      setMessages((current) => [...current, { role: 'assistant', text: response.text, cars: response.cars }])
+      await dispatch(sendAssistantMessage(trimmedText)).unwrap()
     } catch (error) {
-      if (isAxiosError(error) && [503, 502, 504, 429].includes(error.response?.status ?? 0)) toast.error('Асистент тимчасово недоступний. Спробуйте пізніше.')
+      if (typeof error === 'string') toast.error(error)
       else toast.error('Не вдалося отримати рекомендації асистента.')
-    } finally {
-      setIsLoading(false)
     }
   }
 
@@ -43,11 +44,23 @@ function Assistant() {
     <main className="min-h-screen px-4 py-8 sm:py-10">
       <div className="mx-auto max-w-5xl">
         <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40">
-          <header className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200"><Sparkles className="h-5 w-5" /></span>
-            <div><h1 className="font-extrabold text-slate-900">AI-асистент AutoRent</h1><p className="text-xs text-slate-500">Допоможе підібрати авто під вашу подорож</p></div>
+          <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200"><Sparkles className="h-5 w-5" /></span>
+              <div><h1 className="font-extrabold text-slate-900">AI-асистент AutoRent</h1><p className="text-xs text-slate-500">Допоможе підібрати авто під вашу подорож</p></div>
+            </div>
+            {messages.length > 0 && (
+              <button
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                onClick={() => dispatch(clearChat())}
+                type="button"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span className="hidden sm:inline">Очистити чат</span>
+              </button>
+            )}
           </header>
-          <div className="h-130 overflow-y-auto p-4 sm:p-6">
+          <div className="h-130 overflow-y-auto p-4 sm:p-6" ref={messagesContainerRef}>
             {messages.length === 0 && (
               <div className="mx-auto max-w-md py-16 text-center">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Bot className="h-7 w-7" /></span>
